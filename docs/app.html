@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Crivexo — Área de trabalho</title>
+    <link rel="stylesheet" href="./assets/css/app.css" />
+  </head>
+  <body>
+    <aside id="side">
+      <button id="close" onclick="$('side').classList.remove('open')">×</button
+      ><a id="brand" href="./"
+        ><svg aria-hidden="true" viewBox="0 0 36 36">
+          <path fill="#114f41" d="M2 17 17 2h16l-8 8H20l-8 8 8 8h14l-8 8h-9L2 19Z" />
+          <path fill="#d3542e" d="M16 18l5-5h13L24 23h-3Z" /></svg
+        >Crivexo</a
+      ><a
+        href="./#buscar"
+        style="
+          margin: 0 0 16px;
+          padding: 10px;
+          background: #124f42;
+          color: white;
+          text-align: center;
+          border-radius: 6px;
+        "
+        >Buscar por cidade</a
+      >
+      <div id="links" style="display: contents"></div>
+      <div id="profile"><a href="./" style="color: inherit">← Página inicial</a></div>
+    </aside>
+    <div id="flash" role="status"></div>
+    <main>
+      <div class="row" id="top">
+        <button id="menu" onclick="$('side').classList.add('open')">☰</button>
+        <div class="crumb"><span>Crivexo &nbsp; / &nbsp; </span><label id="crumb"></label></div>
+        <button id="searchBtn" onclick="jumpOpen()" aria-label="Buscar na plataforma">
+          Buscar <kbd>Ctrl K</kbd></button
+        ><small id="source"></small><button onclick="navigate(2)">Ver catálogo</button>
+      </div>
+      <div
+        id="cloud"
+        class="row"
+        style="padding: 10px 3%; background: white; border-bottom: 1px solid #e1e4ec"
+      >
+        <div class="flex">
+          <select
+            aria-label="Empresa"
+            id="companies"
+            style="max-width: 180px; margin: 0"
+            onchange="openCompany(this.value)"
+          ></select
+          ><button onclick="$('start').showModal()">+ Empresa</button>
+        </div>
+        <small id="account"></small><small id="sync" role="status"></small>
+        <div class="flex">
+          <button disabled id="saveBtn" class="primary" onclick="saveCloud()">Salvar</button
+          ><button
+            onclick="
+              if (confirm('Salvou as alterações? A sessão será encerrada.'))
+                apiCloud('logout').then(() => location.replace('./'));
+            "
+          >
+            Sair
+          </button>
+        </div>
+      </div>
+      <dialog id="start" style="border: none; border-radius: 16px; padding: 30px">
+        <h2>Criar empresa</h2>
+        <label>Nome da empresa<input id="orgName" maxlength="70" /></label>
+        <p id="orgError"></p>
+        <button class="primary" onclick="newCompany()">Criar empresa</button>
+        <button
+          onclick="
+            if (company) $('start').close();
+            else location.href = './';
+          "
+        >
+          Cancelar
+        </button>
+      </dialog>
+      <div id="workspace">
+        <div id="mode"></div>
+        <div id="error" role="alert"></div>
+        <div class="row" id="heading">
+          <div>
+            <h1 id="title"></h1>
+            <p id="subtitle"></p>
+          </div>
+          <button data-page="567" class="primary" onclick="proposal()">+ Nova proposta</button
+          ><button data-page="0" class="primary" id="runBtn" onclick="scan()">Buscar no PNCP</button>
+        </div>
+        <div data-page="8" id="desk">
+          <div id="bench">
+            <div>
+              <div id="simular" class="instrument">
+                <div class="labHead">
+                  <span><i></i> Simulador de lance</span
+                  ><button id="tweak" aria-expanded="false" aria-controls="labFields">
+                    Ajustar custos
+                    <svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5">
+                      <path d="M1 6h4m4 0h10M1 14h10m4 0h4" />
+                      <circle cx="7" cy="6" r="2" />
+                      <circle cx="13" cy="14" r="2" />
+                    </svg>
+                  </button>
+                </div>
+                <div id="labFields" hidden>
+                  <label
+                    >Custo unitário (R$)<input
+                      type="number"
+                      min=".01"
+                      max="999999999"
+                      step=".01"
+                      value="1579"
+                      id="unitCost"
+                      required /></label
+                  ><label
+                    >Quantidade<input
+                      id="labQty"
+                      type="number"
+                      min="1"
+                      max="1000000"
+                      step="1"
+                      required
+                      value="1" /></label
+                  ><label
+                    >Deduções (%)<input
+                      id="labTax"
+                      type="number"
+                      min="0"
+                      max="99"
+                      step=".01"
+                      required
+                      value="8" /></label
+                  ><label
+                    >Margem alvo (%)<input
+                      id="labGoal"
+                      type="number"
+                      min="0"
+                      max="99"
+                      step=".01"
+                      value="15"
+                      required
+                  /></label>
+                </div>
+                <p id="labAlert" role="alert"></p>
+                <div class="labOut">
+                  <div>
+                    <small id="caption">Lucro estimado</small>
+                    <div class="labFigure"><b id="profit"></b><span id="rate"></span></div>
+                  </div>
+                  <div class="labFloor">
+                    <small>Lance mínimo <span id="goalName"></span></small
+                    ><button id="goalBid" title="Aplicar o lance mínimo"></button>
+                  </div>
+                </div>
+                <div id="scope">
+                  <svg viewBox="0 0 460 158" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <pattern id="gridLab" width="23" height="21" patternUnits="userSpaceOnUse">
+                        <path d="M23 0H0V21" stroke="#bffff5" opacity=".16" fill="none" />
+                      </pattern>
+                      <linearGradient id="fieldLab" x1="0" y1="0" x2="0" y2="1">
+                        <stop stop-color="#70f5b7" stop-opacity=".34" />
+                        <stop offset="1" stop-color="#70f5b7" stop-opacity=".02" />
+                      </linearGradient>
+                      <pattern
+                        id="stripes"
+                        width="7"
+                        height="7"
+                        patternUnits="userSpaceOnUse"
+                        patternTransform="rotate(32)"
+                      >
+                        <path d="M0 0V7" stroke="#fb9672" opacity=".55" stroke-width="2" />
+                      </pattern>
+                    </defs>
+                    <rect width="460" height="158" fill="url(#gridLab)" />
+                    <path id="greenArea" fill="url(#fieldLab)" />
+                    <path id="redArea" fill="url(#stripes)" />
+                    <path id="horizon" stroke="#c5e7da" opacity=".55" stroke-dasharray="4 4" />
+                    <path id="downstroke" stroke="#ff986f" fill="none" stroke-width="2.4" />
+                    <path id="upstroke" stroke="#86efc2" fill="none" stroke-width="2.4" />
+                    <path id="cross" stroke="#e6fff3" opacity=".75" stroke-dasharray="3 4" />
+                    <circle id="pointGlow" r="13" fill="#abffdc" opacity=".22" />
+                    <circle id="point" r="5" stroke="#fff" stroke-width="2" fill="#44b888" /></svg
+                  ><span id="breakPoint"></span>
+                </div>
+                <div class="labPrice">
+                  <label for="lance">Lance por unidade</label>
+                  <div>
+                    <label for="exact">R$</label
+                    ><input
+                      aria-label="Valor exato do lance"
+                      type="number"
+                      id="exact"
+                      step=".01"
+                      min=".01"
+                      max="99999999999"
+                      required
+                      value="2209.79"
+                    />
+                  </div>
+                </div>
+                <input type="range" id="lance" aria-label="Simular preço por unidade" step=".01" />
+                <div class="labScale"><span id="lowPrice"></span><span id="highPrice"></span></div>
+                <div class="labFoot">
+                  <span id="labStatus"></span><button id="restore">Restaurar</button>
+                </div>
+              </div>
+            </div>
+            <section>
+              <div class="row">
+                <h2>Comparar lances</h2>
+                <button id="pin" onclick="pinBid()">+ Guardar lance</button>
+              </div>
+              <p>
+                Guarde até quatro preços para comparar a margem e o lucro total. Cada opção conserva os
+                custos usados no cálculo.
+              </p>
+              <div id="options"></div>
+              <div id="notesLab">
+                Inclua o frete e as despesas no custo unitário. O lance mínimo é o preço necessário para
+                atingir a margem alvo.
+              </div>
+            </section>
+          </div>
+        </div>
+        <dialog id="jump" aria-label="Busca rápida">
+          <input
+            id="query"
+            placeholder="Buscar tela, proposta ou produto"
+            aria-label="Buscar tela, proposta ou produto"
+            autocomplete="off"
+          />
+          <div id="matches"></div>
+          <div class="row">
+            <small>↑ ↓ navegar &nbsp; ↵ abrir</small
+            ><button onclick="$('jump').close()">Fechar · Esc</button>
+          </div>
+        </dialog>
+        <div id="manage" data-page="567">
+          <div id="welcome"></div>
+          <div data-page="5">
+            <div id="kpis"></div>
+            <div class="panes">
+              <section>
+                <h2>Lucro acumulado</h2>
+                <small>Valor recebido menos despesas, por mês.</small>
+                <div id="curve"></div>
+              </section>
+              <section>
+                <div class="row">
+                  <h2>Próximos prazos</h2>
+                  <button onclick="navigate(7)">Ver mês</button>
+                </div>
+                <div id="upcoming"></div>
+              </section>
+            </div>
+            <section>
+              <div class="row">
+                <h2>Últimas alterações</h2>
+                <button onclick="navigate(6)">Ver histórico</button>
+              </div>
+              <div id="recent"></div>
+            </section>
+          </div>
+          <section data-page="6">
+            <div class="grid">
+              <input
+                type="search"
+                id="lookup"
+                placeholder="Buscar proposta ou órgão"
+                aria-label="Pesquisar propostas"
+                oninput="historyList()"
+              /><select id="outcome" aria-label="Filtrar situação" onchange="historyList()"></select
+              ><button onclick="exportHistory()">Exportar CSV</button>
+            </div>
+            <div id="records"></div>
+          </section>
+          <section data-page="7">
+            <div class="row">
+              <h2 id="period"></h2>
+              <button onclick="exportDates()">Exportar prazos (.ics)</button>
+              <div class="flex">
+                <button aria-label="Mês anterior" onclick="shiftMonth(-1)">‹</button
+                ><button onclick="shiftMonth(0)">Hoje</button
+                ><button aria-label="Próximo mês" onclick="shiftMonth(1)">›</button>
+              </div>
+            </div>
+            <div id="days"></div>
+            <h3 id="agendaName"></h3>
+            <div id="agenda"></div>
+            <small
+              >Prazos em horário de Brasília. As oportunidades salvas usam a data consultada. Confirme
+              alterações no edital oficial.</small
+            >
+          </section>
+        </div>
+        <dialog id="editor">
+          <form id="proposalForm">
+            <div class="row">
+              <h2 id="editTitle"></h2>
+              <button type="button" onclick="$('editor').close()">Fechar</button>
+            </div>
+            <label>Objeto, serviço ou lote<input id="pTitle" required maxlength="240" /></label>
+            <div class="grid">
+              <label>Órgão ou contratante<input id="pOrg" required maxlength="190" /></label
+              ><label>Edital / referência<input id="pRef" maxlength="160" /></label
+              ><label>Prazo em Brasília<input id="pDue" type="datetime-local" required /></label
+              ><label>Situação<select id="pState" onchange="changeState()"></select></label
+              ><label>Total proposto (R$)<input type="number" id="pBid" min="0" step=".01" /></label
+              ><label>Custo total estimado (R$)<input type="number" id="pCost" min="0" step=".01" /></label>
+            </div>
+            <p id="forecast"></p>
+            <div id="actual">
+              <label
+                ><input type="checkbox" id="pDone" onchange="changeState()" /> Já recebi e conferi os custos
+                desta venda</label
+              >
+              <div class="grid" id="settle">
+                <label>Total recebido (R$)<input id="pPaid" type="number" min="0" step=".01" /></label
+                ><label
+                  >Custos efetivos totais (R$)<input id="pSpent" type="number" min="0" step=".01" /></label
+                ><label>Data de fechamento<input id="pDate" type="date" /></label>
+              </div>
+            </div>
+            <label>Observações<textarea id="pNotes" maxlength="1800"></textarea></label>
+            <div id="audit"></div>
+            <p id="issue" role="alert"></p>
+            <button class="primary" id="submitProposal">Salvar proposta</button>
+            <small>Registro interno. Nenhuma proposta será enviada.</small>
+          </form>
+        </dialog>
+        <div data-page="2">
+          <section>
+            <h2>Adicionar ao catálogo</h2>
+            <label class="btn primary"
+              >Importar XLSX ou CSV<input type="file" id="cat" accept=".xlsx,.csv" multiple /></label
+            ><button onclick="download()">Baixar modelo CSV</button
+            ><button
+              onclick="
+                if (confirm('Limpar todas as ofertas?')) {
+                  rows = [];
+                  clearRadar();
+                  render();
+                  draw();
+                }
+              "
+            >
+              Limpar catálogo
+            </button>
+            <p id="info"></p>
+            <small
+              >Cada importação adiciona ofertas. Use a primeira aba, com cabeçalho na linha 1. Preço em
+              reais por unidade e estoque em unidades. Capacidade indica estoque ou quantidade que pode
+              atender. Para serviços próprios, use o nome da sua empresa como fornecedor.</small
+            >
+            <details>
+              <summary>Cadastrar um item sem planilha</summary>
+              <div class="grid" id="manual"></div>
+              <button onclick="add()">Incluir oferta</button>
+            </details>
+          </section>
+          <section>
+            <div class="row"><h2>Produtos e serviços</h2></div>
+            <div class="scroll" id="inventory"></div>
+          </section>
+        </div>
+        <div data-page="4">
+          <section>
+            <h2>Custos e meta</h2>
+            <div class="grid" id="costs"></div>
+            <small
+              >Revise todos os campos. Deduções incidem sobre a receita. O custo fixo é dividido pela
+              quantidade. Use os custos da sua operação, inclusive garantia e capital de giro.</small
+            >
+          </section>
+          <button class="primary" onclick="navigate(0)">Ver oportunidades</button>
+        </div>
+        <div data-page="01">
+          <div class="row" id="tools">
+            <div id="searchbox">
+              <input id="search" placeholder="Buscar produto, órgão ou cidade" oninput="draw()" />
+            </div>
+            <select id="sort" onchange="draw()">
+              <option value="rank">Relevância</option>
+              <option value="profit">Maior lucro</option>
+              <option value="time">Prazo mais curto</option></select
+            ><button data-page="0" id="filterBtn" onclick="$('filters').hidden = !$('filters').hidden">
+              Filtros
+            </button>
+          </div>
+          <section id="filters" hidden>
+            <div class="grid">
+              <label>Prazo final até<input id="end" type="date" /></label
+              ><label
+                >UF do órgão<select id="uf">
+                  <option value="">Todo o Brasil</option>
+                </select></label
+              ><label
+                >Modalidade<select id="mod">
+                  <option value="6">Pregão eletrônico</option>
+                  <option value="8">Dispensa</option>
+                  <option value="">Todas</option>
+                </select></label
+              ><label
+                >Páginas por busca (50 editais cada)<select id="pages">
+                  <option>4</option>
+                  <option>1</option>
+                  <option>10</option>
+                  <option>20</option>
+                </select></label
+              ><label
+                >Desconto sobre referência (%)<input
+                  type="number"
+                  id="disc"
+                  min="0"
+                  max="99"
+                  step=".01"
+                  value="10" /></label
+              ><label
+                >Filtro inicial<select id="depth">
+                  <option value="fast">Objeto relacionado</option>
+                  <option value="all">Produtos e serviços</option>
+                </select></label
+              >
+            </div>
+            <label
+              >Termos adicionais para localizar editais genéricos<input
+                id="extra"
+                placeholder="Termos do seu ramo, separados por vírgula"
+            /></label>
+            <button
+              onclick="
+                scan();
+                $('filters').hidden = true;
+              "
+              class="primary"
+            >
+              Aplicar filtros
+            </button>
+            <details>
+              <summary>Como interpretar a triagem</summary>
+              O modo rápido seleciona objetos por palavras do catálogo ou termos adicionais. Pode perder
+              editais com títulos genéricos. O modo completo consulta os itens de todas as compras abertas
+              nas páginas escolhidas. Cada compra tem limite de 500 itens. A correspondência é textual, por
+              categoria ou palavras em comum. Verifique unidade, marca, medidas, lote, habilitação e frete.
+              A simulação desconta o percentual informado do valor unitário publicado. O custo fixo é
+              aplicado integralmente a cada item isolado. Registro de preços não garante aquisição integral.
+              Não some ofertas alternativas. As consultas só rodam com esta página aberta.
+            </details>
+          </section>
+          <div data-page="0">
+            <div id="status"></div>
+            <div id="hits"></div>
+            <div id="summary"></div>
+          </div>
+          <div id="flow"></div>
+          <div id="layout">
+            <div id="left">
+              <div class="row" style="margin: 0 2px 10px">
+                <small id="count"></small><button id="stop" hidden onclick="stopScan()">Parar</button>
+              </div>
+              <div id="list"></div>
+              <div data-page="0">
+                <button hidden id="more" onclick="scan(true)">Ver mais páginas</button>
+              </div>
+            </div>
+            <div id="viewer"></div>
+          </div>
+        </div>
+        <div data-page="3">
+          <section>
+            <h2>Edital e requisitos</h2>
+            <label class="btn primary"
+              >Abrir PDF ou TXT<input type="file" id="doc" accept=".pdf,.txt"
+            /></label>
+            <button
+              onclick="
+                $('paste').open = true;
+                $('raw').focus();
+              "
+            >
+              Colar texto
+            </button>
+            <details id="paste">
+              <summary>Ver ou editar o texto extraído</summary>
+              <textarea id="raw" placeholder="Cole o trecho do termo de referência"></textarea
+              ><button onclick="extract()">Identificar itens</button>
+            </details>
+            <p id="note"></p>
+            <label>Trecho do edital<select id="parts" onchange="choose()"></select></label>
+            <div class="grid">
+              <label>Identificação do item<input id="name" /></label
+              ><label>Quantidade a atender<input id="q" type="number" min="1" step="1" required /></label
+              ><label
+                >Lance unitário (R$)<input id="v" type="number" min=".01" step=".01" required
+              /></label>
+            </div>
+            <label
+              >Termos obrigatórios da ficha técnica, separados por vírgula<input
+                id="terms"
+                placeholder="monitor, IPS, HDMI, Full HD"
+            /></label>
+            <small
+              >Confira o texto, a quantidade e o lance. A busca sugere termos e aceita equivalências
+              básicas. Revise medidas, negativas e exigências mínimas manualmente.</small
+            >
+          </section>
+          <section>
+            <div class="row">
+              <h2>Comparação de ofertas</h2>
+              <button onclick="proposal(0, { title: val('name'), bid: val('v') * val('q') || '' })">
+                Criar proposta</button
+              ><button onclick="print()">Imprimir / Salvar PDF</button>
+            </div>
+            <div id="metrics" class="grid"></div>
+            <p id="decision"></p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto / fornecedor</th>
+                    <th>Compra un.</th>
+                    <th>Estoque</th>
+                    <th>Margem</th>
+                    <th>Resultado total</th>
+                    <th>Triagem</th>
+                  </tr>
+                </thead>
+                <tbody id="table"></tbody>
+              </table>
+            </div>
+            <div id="detail"></div>
+            <small
+              >Selecione uma oferta para conferir os cálculos. A projeção considera a venda de toda a
+              quantidade informada, mesmo nas linhas com estoque insuficiente.</small
+            >
+          </section>
+        </div>
+      </div>
+    </main>
+    <script src="./assets/js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Crivexo — Licitações na sua região</title>
+    <meta
+      name="description"
+      content="Escolha o que vender no PNCP, confira os custos e acompanhe suas propostas."
+    />
+    <link rel="stylesheet" href="./assets/css/index.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="nav">
+        <a class="brand" href="./" aria-label="Crivexo, início"
+          ><svg aria-hidden="true" viewBox="0 0 36 36">
+            <path fill="#114f41" d="M2 17 17 2h16l-8 8H20l-8 8 8 8h14l-8 8h-9L2 19Z" />
+            <path fill="#d3542e" d="M16 18l5-5h13L24 23h-3Z" />
+          </svg>
+          Crivexo</a
+        >
+        <nav>
+          <a href="#buscar">Buscar editais</a><a href="#simular">Calcular lucro</a
+          ><a href="#como">Como funciona</a>
+        </nav>
+        <a id="sign" href="./app.html?demo">Abrir painel ↗</a>
+      </header>
+      <main>
+        <section id="buscar">
+          <div class="about">
+            <div class="over">Compras públicas na sua região</div>
+            <h1>Quem compra<br /><em>o que você vende?</em></h1>
+            <p>
+              Encontre pedidos de prefeituras e outros órgãos. Veja o que precisam, o prazo da proposta e
+              quanto pretendem pagar.
+            </p>
+            <p class="shortcut">
+              Já tem o edital? <a class="under" href="#simular">Calcule se vale a pena</a>
+            </p>
+          </div>
+          <form id="localForm">
+            <label for="term">O que você vende ou faz?</label
+            ><input type="search" id="term" maxlength="90" placeholder="Ex.: papel A4, pintura ou café" />
+            <div class="examples">
+              <button type="button">Papel A4</button><button type="button">Pintura</button
+              ><button type="button">Alimentos</button>
+            </div>
+            <label for="city">Cidade do órgão comprador</label
+            ><input
+              id="city"
+              type="search"
+              autocomplete="off"
+              list="municipios"
+              placeholder="Digite o nome da cidade"
+              required
+            /><datalist id="municipios"></datalist>
+            <div class="buyer">
+              <label
+                >Quem compra<select id="sector">
+                  <option value="">Todos os órgãos</option>
+                  <option value="M">Órgãos municipais</option>
+                  <option value="E">Órgãos estaduais</option>
+                  <option value="F">Órgãos federais</option>
+                </select></label
+              ><label
+                >Até quanto? (opcional)<input
+                  id="cap"
+                  type="number"
+                  min="1"
+                  step="any"
+                  placeholder="Total em R$"
+              /></label>
+            </div>
+            <button class="cta" id="submitLocal">Buscar compras abertas →</button
+            ><small
+              >Sem cadastro ou planilha. Deixe o primeiro campo vazio para ver todas as atividades.</small
+            >
+          </form>
+        </section>
+        <section id="localResults" hidden aria-live="polite">
+          <div class="flex">
+            <h2>Compras abertas</h2>
+            <button id="cancelSearch" type="button">Parar</button>
+          </div>
+          <p id="report"></p>
+          <div id="found"></div>
+          <p class="footnote">
+            Fonte: Portal Nacional de Contratações Públicas (PNCP). A cidade é a do órgão comprador.
+            Confirme o local de entrega, os itens e as exigências no edital. Horários de Brasília.
+          </p>
+        </section>
+        <section class="hero tools">
+          <div>
+            <div class="over">Simulação por unidade</div>
+            <h2>Quanto sobra<br /><em>depois dos custos?</em></h2>
+            <p>
+              Use o preço que você pretende oferecer. Em “Ajustar custos”, informe o que vai gastar na
+              entrega e a margem que quer manter.
+            </p>
+            <a class="under" href="./app.html?demo#simular">Comparar até quatro lances →</a>
+          </div>
+          <div id="simular" class="instrument">
+            <div class="labHead">
+              <span><i></i> Simulador de lance</span
+              ><button id="tweak" aria-expanded="false" aria-controls="labFields">
+                Ajustar custos
+                <svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5">
+                  <path d="M1 6h4m4 0h10M1 14h10m4 0h4" />
+                  <circle cx="7" cy="6" r="2" />
+                  <circle cx="13" cy="14" r="2" />
+                </svg>
+              </button>
+            </div>
+            <div id="labFields" hidden>
+              <label
+                >Custo unitário (R$)<input
+                  type="number"
+                  min=".01"
+                  max="999999999"
+                  step=".01"
+                  value="1579"
+                  id="unitCost"
+                  required /></label
+              ><label
+                >Quantidade<input
+                  id="labQty"
+                  type="number"
+                  min="1"
+                  max="1000000"
+                  step="1"
+                  required
+                  value="1" /></label
+              ><label
+                >Deduções (%)<input
+                  id="labTax"
+                  type="number"
+                  min="0"
+                  max="99"
+                  step=".01"
+                  required
+                  value="8" /></label
+              ><label
+                >Margem alvo (%)<input
+                  id="labGoal"
+                  type="number"
+                  min="0"
+                  max="99"
+                  step=".01"
+                  value="15"
+                  required
+              /></label>
+            </div>
+            <p id="labAlert" role="alert"></p>
+            <div class="labOut">
+              <div>
+                <small id="caption">Lucro estimado</small>
+                <div class="labFigure"><b id="profit"></b><span id="rate"></span></div>
+              </div>
+              <div class="labFloor">
+                <small>Lance mínimo <span id="goalName"></span></small
+                ><button id="goalBid" title="Aplicar o lance mínimo"></button>
+              </div>
+            </div>
+            <div id="scope">
+              <svg viewBox="0 0 460 158" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <pattern id="gridLab" width="23" height="21" patternUnits="userSpaceOnUse">
+                    <path d="M23 0H0V21" stroke="#bffff5" opacity=".16" fill="none" />
+                  </pattern>
+                  <linearGradient id="fieldLab" x1="0" y1="0" x2="0" y2="1">
+                    <stop stop-color="#70f5b7" stop-opacity=".34" />
+                    <stop offset="1" stop-color="#70f5b7" stop-opacity=".02" />
+                  </linearGradient>
+                  <pattern
+                    id="stripes"
+                    width="7"
+                    height="7"
+                    patternUnits="userSpaceOnUse"
+                    patternTransform="rotate(32)"
+                  >
+                    <path d="M0 0V7" stroke="#fb9672" opacity=".55" stroke-width="2" />
+                  </pattern>
+                </defs>
+                <rect width="460" height="158" fill="url(#gridLab)" />
+                <path id="greenArea" fill="url(#fieldLab)" />
+                <path id="redArea" fill="url(#stripes)" />
+                <path id="horizon" stroke="#c5e7da" opacity=".55" stroke-dasharray="4 4" />
+                <path id="downstroke" stroke="#ff986f" fill="none" stroke-width="2.4" />
+                <path id="upstroke" stroke="#86efc2" fill="none" stroke-width="2.4" />
+                <path id="cross" stroke="#e6fff3" opacity=".75" stroke-dasharray="3 4" />
+                <circle id="pointGlow" r="13" fill="#abffdc" opacity=".22" />
+                <circle id="point" r="5" stroke="#fff" stroke-width="2" fill="#44b888" /></svg
+              ><span id="breakPoint"></span>
+            </div>
+            <div class="labPrice">
+              <label for="lance">Lance por unidade</label>
+              <div>
+                <label for="exact">R$</label
+                ><input
+                  aria-label="Valor exato do lance"
+                  type="number"
+                  id="exact"
+                  step=".01"
+                  min=".01"
+                  max="99999999999"
+                  required
+                  value="2209.79"
+                />
+              </div>
+            </div>
+            <input type="range" id="lance" aria-label="Simular preço por unidade" step=".01" />
+            <div class="labScale"><span id="lowPrice"></span><span id="highPrice"></span></div>
+            <div class="labFoot"><span id="labStatus"></span><button id="restore">Restaurar</button></div>
+          </div>
+        </section>
+        <div id="como" class="how">
+          <article>
+            <span class="num">01</span>
+            <h3>Escolha o que vender</h3>
+            <p>
+              Busque por cidade e atividade. Também dá para comparar os editais com uma planilha de produtos
+              ou serviços.
+            </p>
+          </article>
+          <article>
+            <span class="num">02</span>
+            <h3>Calcule seu limite</h3>
+            <p>
+              Inclua frete, impostos e despesas para saber qual é o menor lance que preserva sua margem.
+            </p>
+          </article>
+          <article>
+            <span class="num">03</span>
+            <h3>Acompanhe as propostas</h3>
+            <p>
+              Consulte os prazos, registre os resultados e compare o lucro previsto com o que entrou no
+              caixa.
+            </p>
+          </article>
+        </div>
+        <section class="sim">
+          <div>
+            <h2>Como calculamos a margem?</h2>
+            <p>
+              Subtraímos o custo e as deduções do valor do lance. Dividimos o resultado pelo valor do lance
+              para obter a margem. Ajuste os custos no gráfico e clique no lance mínimo para testar sua
+              meta.
+            </p>
+          </div>
+          <a class="cta" href="./app.html?demo#simular">Comparar lances →</a>
+        </section>
+      </main>
+      <footer>
+        <a class="brand" href="./"
+          ><svg aria-hidden="true" viewBox="0 0 36 36">
+            <path fill="#114f41" d="M2 17 17 2h16l-8 8H20l-8 8 8 8h14l-8 8h-9L2 19Z" />
+            <path fill="#d3542e" d="M16 18l5-5h13L24 23h-3Z" />
+          </svg>
+          Crivexo</a
+        ><button onclick="document.getElementById('privacy').showModal()">Privacidade</button
+        ><a href="https://pncp.gov.br/" rel="noopener" target="_blank">Consultar o PNCP ↗</a>
+      </footer>
+    </div>
+    <dialog id="privacy">
+      <button style="float: right" onclick="this.closest('dialog').close()">Fechar</button>
+      <h2>Privacidade</h2>
+      <p>
+        Na demonstração, catálogo e propostas ficam na memória desta aba. A busca envia ao PNCP filtros
+        públicos, como UF, modalidade e data. O catálogo é comparado no navegador.
+      </p>
+      <p>Este ambiente é uma demonstração sem login. Não insira informações confidenciais.</p>
+      <p>
+        Os documentos são lidos no navegador. Os dados do teste são descartados ao sair ou recarregar.
+        Arquivos que você exportar ficam com você.
+      </p>
+    </dialog>
+    <link rel="stylesheet" href="./assets/css/local.css" />
+    <script type="module" src="./assets/js/local.js"></script>
+    <script src="./assets/js/index.js"></script>
+  </body>
+</html>
